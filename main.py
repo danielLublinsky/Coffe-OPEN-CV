@@ -1,14 +1,19 @@
 import cv2
 import numpy as np
+import time
 
-cap = cv2.VideoCapture("./test.mp4")
-
+cap = cv2.VideoCapture(0)
+time.sleep(2) 
 
 backSub = cv2.createBackgroundSubtractorMOG2(
     history=500,
     varThreshold=16,
     detectShadows=False
 )
+
+for _ in range(30):
+    cap.read()
+
 
 if not cap.isOpened():
     print("Error opening video file")
@@ -18,6 +23,7 @@ while cap.isOpened():
     ret, frame = cap.read()
     if not ret:
         break
+    frame = cv2.resize(frame, (640, 480))
 
     fg_mask = backSub.apply(frame)
 
@@ -38,7 +44,7 @@ while cap.isOpened():
     cv2.imshow('Frame_final', frame_ct)
     cv2.imshow("Foreground Mask", fg_mask)
 
-    if cv2.waitKey(30) & 0xFF == 27:   # ESC to quit
+    if cv2.waitKey(1) & 0xFF == 27:   # ESC to quit
         break
 
 cap.release()
